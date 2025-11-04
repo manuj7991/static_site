@@ -1,0 +1,1 @@
+python3 src/main.py "/manuj7991/static_site/"

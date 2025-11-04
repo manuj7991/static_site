@@ -10,7 +10,7 @@ from split_node import (
 )
 
 
-def generate_page(from_path, template_path, dest_path):
+def generate_page(from_path, template_path, dest_path, base_path):
     print(f'Generating page from {from_path} to {dest_path}')
     from_file = open(from_path)
     from_contents = from_file.read()
@@ -22,6 +22,10 @@ def generate_page(from_path, template_path, dest_path):
         '{{ Title }}',title
     ).replace(
         '{{ Content }}',html_string
+    ).replace(
+        'href=\"/', f'src={base_path}'
+    ).replace(
+        'src=\"/', f'src={base_path}'
     )
     os.makedirs(
         os.path.dirname(dest_path),
@@ -32,7 +36,7 @@ def generate_page(from_path, template_path, dest_path):
     dest_file.close()
 
 
-def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
+def generate_pages_recursive(dir_path_content, template_path, dest_dir_path, base_path):
     for entry in os.listdir(path = dir_path_content):
         if os.path.isfile(
             os.path.join(dir_path_content,entry)
@@ -44,7 +48,8 @@ def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
             generate_page(
                 pathlib.Path(os.path.join(dir_path_content,entry)),
                 template_path, 
-                pathlib.Path(os.path.join(dest_dir_path,relative_path))
+                pathlib.Path(os.path.join(dest_dir_path,relative_path)),
+                base_path
             )
         elif not(os.path.isfile(
               os.path.join(dir_path_content,entry)
@@ -54,7 +59,8 @@ def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
             generate_pages_recursive(
                 pathlib.Path(os.path.join(dir_path_content,entry)),
                 template_path,
-                pathlib.Path(os.path.join(dest_dir_path, relative_path))
+                pathlib.Path(os.path.join(dest_dir_path, relative_path)),
+                base_path
             )
                
             
